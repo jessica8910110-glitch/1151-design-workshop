@@ -1,0 +1,54 @@
+/* 《草木有本心》共用視覺系統 */
+:root {
+  --paper: #F6F3EC;   /* 宣紙暖米白 */
+  --trace: #EAE3D5;   /* 描圖灰米 */
+  --stone: #6E8574;   /* 霧感石綠 */
+  --moss:  #43594A;   /* 深苔墨綠 */
+  --blue:  #5C7A89;   /* 霧石青藍 */
+  --ochre: #D8A458;   /* 秋桂淡赭 */
+  --ink:   #2B302D;   /* 松煙炭墨 */
+
+  --serif: "Songti TC", "Noto Serif TC", "Source Han Serif TC", serif;
+  --sans:  "PingFang TC", "Noto Sans TC", "Source Han Sans TC", sans-serif;
+  --mono:  "Menlo", "SF Mono", "Courier New", monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  font-family: var(--sans);
+  font-kerning: normal;
+}
+
+.abs   { position: absolute; }
+.serif { font-family: var(--serif); }
+.sans  { font-family: var(--sans); }
+.mono  { font-family: var(--mono); }
+
+.vert  { writing-mode: vertical-rl; text-orientation: mixed; }
+
+/* 細框膠囊標籤 */
+.tag {
+  display: inline-block;
+  border: 0.2mm solid var(--ink);
+  border-radius: 999px;
+  line-height: 1;
+  white-space: nowrap;
+  background: rgba(246, 243, 236, 0.9);
+}
+.tag .n { font-family: var(--mono); color: var(--ochre); font-weight: 700; }
+
+/* 虛線註腳框 */
+.dash { border: 0.2mm dashed var(--ink); }
+
+/* 紙纖維＋Riso 顆粒 */
+.grain {
+  position: absolute; inset: 0;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+svg.art { position: absolute; left: 0; top: 0; overflow: visible; }

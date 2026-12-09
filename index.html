@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F3EC">
+<title>草木有本心｜成功大學 115-1 設計工作坊期末展覽</title>
+<meta name="description" content="不為誰綻放，只按自己的節氣生長。2026.12.12（六）13:00–17:00，國立成功大學規劃設計學院 1F 5118 教室。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@400;600&display=swap">
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="grain fixed" data-size="160px" data-op="0.55"></div>
+
+<!-- 頂部導覽：離開主視覺後出現 -->
+<nav id="nav" class="nav">
+  <a class="brand serif" href="#top" data-jump="top">草木有本心</a>
+  <div class="links">
+    <a href="#about" data-jump="about">展覽</a>
+    <a href="#zones" data-jump="zones">展區</a>
+    <a href="#questions" data-jump="questions">提問</a>
+  </div>
+</nav>
+
+<div id="banner" class="banner" hidden></div>
+
+<!-- ================= 主頁 ================= -->
+<main id="home">
+  <!-- ① 主視覺 -->
+  <section id="top" class="hero">
+    <div class="col"></div>
+    <svg class="plants" viewBox="0 0 100 120" preserveAspectRatio="xMinYMax meet" aria-hidden="true"></svg>
+    <div class="ground"></div>
+    <div class="tagline serif"><span class="dot"></span><div>不為誰綻放，</div><div class="l2">只按自己的節氣生長。</div></div>
+    <h1 class="title serif vert">草木有本心</h1>
+    <p class="sub vert">成功大學 <span class="mono">115-1</span> 設計工作坊期末展覽</p>
+    <div class="info">
+      <div class="date mono">2026.12.12<small>（六）</small></div>
+      <div class="time mono">13:00–17:00</div>
+      <div class="place">國立成功大學 規劃設計學院<br>1F 5118 教室</div>
+    </div>
+    <a class="cue" href="#about" data-jump="about"><span>往下滑</span><i></i></a>
+  </section>
+
+  <!-- ② 總策展論述 -->
+  <section id="about" class="sec">
+    <div class="sechead"><span class="n">00</span><span>總策展論述</span><i></i></div>
+    <p class="quote serif">草木有本心，<br>何求美人折。</p>
+    <p class="citeline"><i></i><u></u>張九齡〈感遇十二首・其一〉</p>
+    <div id="statement" class="prose serif"></div>
+    <dl class="credit">
+      <dt>授課教師</dt><dd>楊琬琳、吳科毅</dd>
+      <dt>總策展人</dt><dd>陳宥蓉</dd>
+      <dt>參展人</dt><dd>全體課程學員</dd>
+    </dl>
+  </section>
+
+  <!-- ③ 五個展區 -->
+  <section id="zones" class="sec">
+    <div class="sechead"><span class="n">01–05</span><span>展區</span><i></i></div>
+    <p class="lead">由內而外：從根系出發，一路長向彼此。</p>
+    <div id="zoneList" class="timeline"></div>
+  </section>
+
+  <!-- ④ 來自創作者的提問 -->
+  <section id="questions" class="sec">
+    <div class="sechead"><span class="n">Q.</span><span>來自創作者的提問</span><i></i></div>
+    <div id="qArea"></div>
+  </section>
+
+  <footer class="foot">
+    <p class="serif">草木有本心</p>
+    <p>成功大學 115-1 設計工作坊期末展覽</p>
+  </footer>
+</main>
+
+<!-- ================= 單題頁 ================= -->
+<div id="detail" class="detail" hidden>
+  <header class="dhead">
+    <a href="#questions" class="back" data-back>← 所有提問</a>
+  </header>
+  <div id="dCard"></div>
+  <div class="rhead">
+    <span id="rCount">回應</span>
+    <div class="sort" role="tablist">
+      <button data-sort="new" class="on">最新</button><button data-sort="like">最多共鳴</button>
+    </div>
+  </div>
+  <ul id="replies" class="replies"></ul>
+  <form id="composer" class="composer" autocomplete="off">
+    <input id="cName" maxlength="12" placeholder="暱稱（可留空）">
+    <div class="row">
+      <textarea id="cText" maxlength="200" rows="1" placeholder="寫下你的回應…" required></textarea>
+      <button type="submit" id="cSend">送出</button>
+    </div>
+    <div class="meta"><span id="cHint"></span><span id="cLen">0／200</span></div>
+  </form>
+  <div id="closedNote" class="closednote" hidden>留言已於 1/8 23:59 結束，目前僅供閱讀。</div>
+</div>
+
+<script src="motifs.js"></script>
+<script src="data.js"></script>
+<script src="config.js"></script>
+<script type="module" src="boot.js"></script>
+</body>
+</html>
