@@ -39,7 +39,11 @@
   <p class="muted">選擇「題目匯入檔_questions.json」（不在網站裡，只在你的電腦上）。重複匯入會覆蓋同編號的題目，不會影響已有的回應。</p>
   <input type="file" id="file" accept=".json,application/json"> <button id="btnImport" class="primary">匯入</button>
 
-  <h2>② 回應管理</h2>
+  <h2>② 開展前測試區</h2>
+  <p class="muted">建立兩題測試題，不受時間鎖，可在網址加上 <code>?trial</code> 試用留言與共鳴。正式題目不受影響。</p>
+  <button id="btnTrial" class="primary">建立測試題</button> <button id="btnTrialClear">清除測試區</button>
+
+  <h2>③ 回應管理</h2>
   <p class="muted">可刪除不當留言。<button id="btnReload">重新整理</button> <button id="btnCsv">下載全部回應（CSV）</button></p>
   <div id="list"></div>
 </section>
@@ -116,6 +120,32 @@ function render() {
   });
 }
 $('#btnReload').onclick = loadAll;
+const TRIAL = [
+  { id: 't01', no: '01', q: '（測試）今天的天氣讓你想到什麼？', tag: '#測試', sign: '測試題', zone: 'guest' },
+  { id: 't02', no: '02', q: '（測試）最近一次笑出聲是因為什麼？', tag: '#測試', sign: '測試題', zone: 'guest' },
+];
+$('#btnTrial').onclick = async () => {
+  try {
+    const b = writeBatch(db);
+    TRIAL.forEach((q) => { const { id, ...d } = q; b.set(doc(db, 'trial', id), d); });
+    await b.commit(); log('已建立測試題');
+  } catch (e) { log('建立失敗：' + (e.code || e.message) + '（規則是否已更新並發布？）'); }
+};
+$('#btnTrialClear').onclick = async () => {
+  if (!confirm('清除測試區所有題目與留言？')) return;
+  try {
+    for (const q of TRIAL) {
+      const rs = await getDocs(collection(db, 'trial', q.id, 'replies'));
+      for (const r of rs.docs) {
+        const ls = await getDocs(collection(db, 'trial', q.id, 'replies', r.id, 'likes'));
+        for (const l of ls.docs) await deleteDoc(l.ref);
+        await deleteDoc(r.ref);
+      }
+      await deleteDoc(doc(db, 'trial', q.id));
+    }
+    log('測試區已清除');
+  } catch (e) { log('清除失敗：' + (e.code || e.message)); }
+};
 $('#btnCsv').onclick = () => {
   const rows = [['編號', '題目', '暱稱', '回應', '共鳴', '時間']];
   cache.forEach(({ q, rs }) => rs.forEach((r) => rows.push([q.no, q.q, r.name, r.text, r.likes || 0, r.at ? r.at.toDate().toISOString() : ''])));

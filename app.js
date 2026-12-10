@@ -10,10 +10,14 @@
   const params = new URLSearchParams(location.search);
   const simNow = params.get('now');                     // 預覽用：?now=2026-12-12T14:00
   const now = () => (simNow ? new Date(simNow + (simNow.length <= 16 ? ':00+08:00' : '')) : new Date());
-  const phase = () => (now() < OPEN ? 'before' : now() <= CLOSE ? 'open' : 'closed');
+  const phase = () => (Store.mode === 'trial' ? 'open' : now() < OPEN ? 'before' : now() <= CLOSE ? 'open' : 'closed');
 
   // ---------- 預覽橫幅 ----------
-  if (Store.mode === 'mock' || simNow) {
+  if (Store.mode === 'trial') {
+    const b = $('#banner');
+    b.innerHTML = '測試區：只有測試題，這裡的留言不會出現在正式提問中';
+    b.hidden = false;
+  } else if (Store.mode === 'mock' || simNow) {
     const b = $('#banner');
     const link = (label, v) => `<a href="?now=${v}${location.hash}" style="text-decoration:underline">${label}</a>`;
     b.innerHTML = `預覽模式：範例資料，只存在這支手機${simNow ? `｜模擬時間 ${esc(simNow)}` : ''}<br>切換情境：${link('開放前', '2026-12-10T10:00')}・${link('展覽中', '2026-12-12T14:00')}・${link('1/8 之後', '2027-01-10T10:00')}`;
