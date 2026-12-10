@@ -43,8 +43,10 @@
   $('#statement').innerHTML = SITE.statement.map((p) => `<p>${esc(p)}</p>`).join('');
 
   // ---------- ③ 展區 ----------
+  const nameList = (z) => [z.curator, ...z.members.filter((m) => m !== z.curator)]
+    .map((m) => m === z.curator ? `<span class="nm cu">${esc(m)}<i>策展</i></span>` : `<span class="nm">${esc(m)}</span>`).join('・');
   $('#members').innerHTML = SITE.zones.map((z) =>
-    `<div class="mg"><span class="n">${z.no}</span><span class="zname">${esc(z.name)}</span><span class="names">${z.members.map((m) => `<span class="nm">${esc(m)}</span>`).join('・')}</span></div>`).join('');
+    `<div class="mg"><span class="n">${z.no}</span><span class="zname">${esc(z.name)}</span><span class="names">${nameList(z)}</span></div>`).join('');
   $('#zoneList').innerHTML = SITE.zones.map((z) => `
     <details class="zone">
       <summary>
@@ -55,7 +57,7 @@
       <div class="zbody">
         ${z.body.map((p) => `<p>${esc(p)}</p>`).join('')}
         <div class="qbox"><b>Q.</b><span>${esc(z.q)}</span></div>
-        <div class="mem"><b>參展人</b><span>${z.members.map((m) => `<span class="nm">${esc(m)}</span>`).join('・')}</span></div>
+        <div class="mem"><b>參展人</b><span>${nameList(z)}</span></div>
       </div>
     </details>`).join('');
 

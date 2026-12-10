@@ -74,16 +74,19 @@ button, input, textarea { font: inherit; color: inherit; }
 .citeline u { width: 26px; height: 1px; text-decoration: none;
   background-image: linear-gradient(90deg, var(--ink) 50%, transparent 50%); background-size: 4px 1px; }
 .prose p { margin: 0 0 1.1em; font-size: 15.5px; line-height: 2; text-align: justify; letter-spacing: .03em; }
-.credit { display: grid; grid-template-columns: 5.5em 1fr; row-gap: 4px; font-size: 13px; margin: 30px 0 0; padding-top: 16px; border-top: 1px solid var(--ink); }
+.credit { display: grid; grid-template-columns: 5em 1fr; row-gap: 6px; font-size: 13px; margin: 32px -8px 0; padding: 18px 12px 12px; background: rgba(150,138,104,.13); }
 .credit dt { color: var(--moss); }
 .credit dd { margin: 0; }
 .credit .mg { margin-bottom: 8px; line-height: 1.6; }
 .credit .mg .n { font-family: var(--mono); color: var(--ochre); font-weight: 700; margin-right: 6px; }
-.credit .mg .zname { font-family: var(--serif); font-weight: 600; letter-spacing: .06em; }
+.credit .mg .zname { font-family: var(--serif); font-weight: 700; font-size: 14px; letter-spacing: .06em; }
 .credit .mg .names { display: block; letter-spacing: .06em; }
 .zbody .mem { display: flex; align-items: baseline; gap: 10px; font-family: var(--sans); font-size: 12px; line-height: 1.7;
               color: var(--moss); letter-spacing: .08em; background: rgba(150,138,104,.13); padding: 8px 12px; margin: 10px 0 4px; }
 .nm { white-space: nowrap; }
+.nm.cu { font-weight: 600; }
+.nm.cu i { font-style: normal; font-weight: 500; font-size: 10px; letter-spacing: .08em; color: var(--ochre); border: .5px solid var(--ochre); border-radius: 999px; padding: 0 6px; margin-left: 4px; vertical-align: 1px; }
+.credit dd small { display: block; font-size: 11.5px; line-height: 1.55; color: var(--stone); margin: 1px 0 4px; }
 .zbody .mem b { flex: none; font-weight: 500; font-size: 11px; letter-spacing: .14em; color: var(--ink); }
 
 /* ---------- ③ 展區時間軸 ---------- */
@@ -189,3 +192,4 @@ button, input, textarea { font: inherit; color: inherit; }
   font-size: 13px; padding: 8px 16px; z-index: 60; letter-spacing: .06em; animation: fade .2s both; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+.credit .nm.cu { font-weight: inherit; }
