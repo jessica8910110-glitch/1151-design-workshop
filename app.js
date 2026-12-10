@@ -92,15 +92,18 @@
   // ---------- ④ 提問區 ----------
   let filter = 'all';
   function countdown(el) {
+    let timer;
     const tick = () => {
-      let d = Math.max(0, OPEN - now()) / 1000;
+      if (!el.isConnected) { clearInterval(timer); return; }   // 區塊重繪後停掉舊的計時
+      let d = Math.floor(Math.max(0, OPEN - now()) / 1000);
       const D = Math.floor(d / 86400); d -= D * 86400;
       const H = Math.floor(d / 3600); d -= H * 3600;
       const Mi = Math.floor(d / 60);
-      el.innerHTML = [[D, '天'], [H, '時'], [Mi, '分']].map(([v, u]) => `<div><b>${String(v).padStart(2, '0')}</b><span>${u}</span></div>`).join('');
+      const S = d - Mi * 60;
+      el.innerHTML = [[D, '天'], [H, '時'], [Mi, '分'], [S, '秒']].map(([v, u]) => `<div><b>${String(v).padStart(2, '0')}</b><span>${u}</span></div>`).join('');
       if (phase() !== 'before' && !simNow) location.reload();
     };
-    tick(); setInterval(tick, 20000);
+    tick(); timer = setInterval(tick, 1000);
   }
   function lockHTML() {
     return `<div class="lock">

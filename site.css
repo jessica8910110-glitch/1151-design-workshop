@@ -112,8 +112,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .lock { border: 1px dashed var(--ink); padding: 26px 20px; text-align: center; background: rgba(234,227,213,.6); }
 .lock .t { font-family: var(--serif); font-size: 19px; letter-spacing: .14em; }
 .lock .s { font-size: 13px; color: var(--moss); margin-top: 6px; letter-spacing: .06em; }
-.lock .cd { display: flex; justify-content: center; gap: 14px; margin-top: 18px; }
-.lock .cd div { min-width: 52px; }
+.lock .cd { display: flex; justify-content: center; gap: 12px; margin-top: 18px; }
+.lock .cd div { min-width: 48px; }
 .lock .cd b { display: block; font-family: var(--mono); font-size: 28px; line-height: 1.1; }
 .lock .cd span { font-size: 11px; color: var(--moss); letter-spacing: .2em; }
 
