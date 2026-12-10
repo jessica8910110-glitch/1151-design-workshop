@@ -44,7 +44,7 @@
 
   // ---------- ③ 展區 ----------
   const nameList = (z) => [z.curator, ...z.members.filter((m) => m !== z.curator)]
-    .map((m) => m === z.curator ? `<span class="nm cu">${esc(m)}<i>策展</i></span>` : `<span class="nm">${esc(m)}</span>`).join('・');
+    .map((m) => m === z.curator ? `<span class="nm cu">${esc(m)}<i>策展</i></span>` : `<span class="nm">${esc(m)}</span>`).join('・<wbr>');
   $('#members').innerHTML = SITE.zones.map((z) =>
     `<div class="mg"><span class="n">${z.no}</span><span class="zname">${esc(z.name)}</span><span class="names">${nameList(z)}</span></div>`).join('');
   $('#zoneList').innerHTML = SITE.zones.map((z) => `
