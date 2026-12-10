@@ -9,12 +9,12 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { font-size: 15px; line-height: 1.75; max-width: 480px; margin: 0 auto; position: relative; overflow-x: hidden; }
 a { color: inherit; text-decoration: none; }
 button, input, textarea { font: inherit; color: inherit; }
-.grain.fixed { position: fixed; inset: 0; z-index: 50; }
+.grain.fixed { position: fixed; inset: 0; z-index: 50; mix-blend-mode: normal; transform: translateZ(0); will-change: transform; } /* 固定顆粒層不做混色，捲動時才不必每格重算（LINE 內建瀏覽器較吃力） */
 
 /* ---------- 導覽 ---------- */
 .nav { position: fixed; top: 0; left: 50%; transform: translate(-50%, -100%); width: var(--w); z-index: 40;
   display: flex; justify-content: space-between; align-items: center; padding: 12px var(--pad);
-  background: rgba(246, 243, 236, 0.92); backdrop-filter: blur(6px); border-bottom: 0.5px dashed rgba(43,48,45,.35);
+  background: rgba(232, 224, 207, 0.97); box-shadow: 0 2px 8px rgba(43,48,45,.06); border-bottom: 0.5px dashed rgba(43,48,45,.35);
   transition: transform .35s ease; }
 .nav.show { transform: translate(-50%, 0); }
 .nav .brand { font-size: 16px; letter-spacing: .14em; }
@@ -117,7 +117,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .lock .s { font-size: 13px; color: var(--moss); margin-top: 6px; letter-spacing: .06em; }
 .lock .cd { display: flex; justify-content: center; gap: 12px; margin-top: 18px; }
 .lock .cd div { min-width: 48px; }
-.lock .cd b { display: block; font-family: var(--mono); font-size: 28px; line-height: 1.1; }
+.lock .cd b { display: block; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 28px; line-height: 1.1; }
 .lock .cd span { font-size: 11px; color: var(--moss); letter-spacing: .2em; }
 
 .lookup { display: flex; align-items: center; gap: 10px; background: var(--trace); padding: 14px 16px; margin-bottom: 16px; }

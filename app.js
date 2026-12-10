@@ -94,16 +94,23 @@
   // ---------- ④ 提問區 ----------
   let filter = 'all';
   function countdown(el) {
-    let timer;
+    let timer, seen = true;
+    const units = ['天', '時', '分', '秒'];
+    el.innerHTML = units.map((u) => `<div><b>00</b><span>${u}</span></div>`).join('');
+    const cells = [...el.querySelectorAll('b')];
+    // 倒數不在畫面上時不更新，避免捲動時每秒重排版
+    const io = new IntersectionObserver(([en]) => { seen = en.isIntersecting; if (seen) tick(); });
+    io.observe(el);
     const tick = () => {
-      if (!el.isConnected) { clearInterval(timer); return; }   // 區塊重繪後停掉舊的計時
+      if (!el.isConnected) { clearInterval(timer); io.disconnect(); return; }   // 區塊重繪後停掉舊的計時
+      if (phase() !== 'before' && !simNow) { location.reload(); return; }
+      if (!seen || document.hidden) return;
       let d = Math.floor(Math.max(0, OPEN - now()) / 1000);
       const D = Math.floor(d / 86400); d -= D * 86400;
       const H = Math.floor(d / 3600); d -= H * 3600;
       const Mi = Math.floor(d / 60);
       const S = d - Mi * 60;
-      el.innerHTML = [[D, '天'], [H, '時'], [Mi, '分'], [S, '秒']].map(([v, u]) => `<div><b>${String(v).padStart(2, '0')}</b><span>${u}</span></div>`).join('');
-      if (phase() !== 'before' && !simNow) location.reload();
+      [D, H, Mi, S].forEach((v, i) => { const t = String(v).padStart(2, '0'); if (cells[i].textContent !== t) cells[i].textContent = t; });
     };
     tick(); timer = setInterval(tick, 1000);
   }
