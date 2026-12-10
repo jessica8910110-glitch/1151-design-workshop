@@ -81,9 +81,10 @@ button, input, textarea { font: inherit; color: inherit; }
 .credit .mg .n { font-family: var(--mono); color: var(--ochre); font-weight: 700; margin-right: 6px; }
 .credit .mg .zname { font-family: var(--serif); font-weight: 600; letter-spacing: .06em; }
 .credit .mg .names { display: block; letter-spacing: .06em; }
-.zbody .mem { font-size: 13px; color: var(--moss); letter-spacing: .06em; margin: 14px 0 0; }
+.zbody .mem { display: flex; align-items: baseline; gap: 10px; font-family: var(--sans); font-size: 12px; line-height: 1.7;
+              color: var(--moss); letter-spacing: .08em; background: rgba(150,138,104,.13); padding: 8px 12px; margin: 4px 0 12px; }
 .nm { white-space: nowrap; }
-.zbody .mem b { font-weight: 500; color: var(--ink); margin-right: 8px; }
+.zbody .mem b { flex: none; font-weight: 500; font-size: 11px; letter-spacing: .14em; color: var(--ink); }
 
 /* ---------- ③ 展區時間軸 ---------- */
 .timeline { position: relative; padding-left: 30px; }

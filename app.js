@@ -54,7 +54,7 @@
       </summary>
       <div class="zbody">
         ${z.body.map((p) => `<p>${esc(p)}</p>`).join('')}
-        <p class="mem"><b>參展人</b>${z.members.map((m) => `<span class="nm">${esc(m)}</span>`).join('・')}</p>
+        <div class="mem"><b>參展人</b><span>${z.members.map((m) => `<span class="nm">${esc(m)}</span>`).join('・')}</span></div>
         <div class="qbox"><b>Q.</b><span>${esc(z.q)}</span></div>
       </div>
     </details>`).join('');
