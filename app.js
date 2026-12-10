@@ -10,6 +10,8 @@
   const params = new URLSearchParams(location.search);
   const simNow = params.get('now');                     // 預覽用：?now=2026-12-12T14:00
   const now = () => (simNow ? new Date(simNow + (simNow.length <= 16 ? ':00+08:00' : '')) : new Date());
+  let qCache = null;           // 題目清單快取：進單題頁時不用再等每題的回應數
+  let token = 0;               // 每次切換頁面 +1，舊的非同步結果回來時直接丟掉
   const phase = () => (Store.mode === 'trial' ? 'open' : now() < OPEN ? 'before' : now() <= CLOSE ? 'open' : 'closed');
 
   // ---------- 預覽橫幅 ----------
@@ -108,7 +110,7 @@
     const area = $('#qArea');
     if (phase() === 'before') { area.innerHTML = lockHTML(); countdown($('.cd', area)); return; }
     let qs;
-    try { qs = await Store.questions(); }
+    try { qs = qCache = await Store.questions(); }
     catch (e) { area.innerHTML = lockHTML() + '<p class="lead" style="margin-top:12px">暫時無法讀取提問，請稍後重新整理。</p>'; return; }
     const chips = [['all', '全部'], ...SITE.zones.map((z) => [z.no, z.name]), ['guest', '特別嘉賓']];
     area.innerHTML = `
@@ -134,8 +136,13 @@
   let cur = null, sort = 'new', lastSend = 0;
   const fmt = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   async function renderDetail(no) {
+    const my = ++token;
+    cur = null;
+    $('#dCard').innerHTML = '<p class="lead" style="padding:28px 0;text-align:center">載入中…</p>';
+    $('#replies').innerHTML = ''; $('#rCount').textContent = '';
     let q = null;
-    try { q = (await Store.questions()).find((x) => x.no === no); } catch (e) { /* 尚未開放或連線失敗 */ }
+    try { q = (qCache || (qCache = await Store.questions())).find((x) => x.no === no); } catch (e) { /* 尚未開放或連線失敗 */ }
+    if (my !== token) return;
     if (!q || phase() === 'before') { $('#dCard').innerHTML = lockHTML(); $('#replies').innerHTML = ''; $('#rCount').textContent = '';
       if (phase() === 'before') countdown($('#dCard .cd')); $('#composer').hidden = true; $('#closedNote').hidden = true; return; }
     cur = q;
@@ -146,7 +153,10 @@
     await renderReplies();
   }
   async function renderReplies() {
-    const list = await Store.replies(cur.id);
+    if (!cur) return;
+    const qid = cur.id, my = token;
+    const list = await Store.replies(qid);
+    if (my !== token || !cur || cur.id !== qid) return;   // 已經切到別題，丟掉這份結果
     list.sort(sort === 'new' ? (a, b) => b.at - a.at : (a, b) => b.likes - a.likes || b.at - a.at);
     $('#rCount').textContent = `回應・${list.length}`;
     const open = phase() === 'open';
@@ -196,6 +206,7 @@
       window.scrollTo(0, 0);
       await renderDetail(m[1]);
     } else {
+      token++; cur = null;
       const wasDetail = !$('#detail').hidden;
       $('#detail').hidden = true; $('#home').hidden = false;
       await renderQuestions();

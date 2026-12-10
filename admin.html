@@ -97,25 +97,29 @@ $('#btnImport').onclick = async () => {
 };
 
 async function loadAll() {
-  const qs = (await getDocs(query(collection(db, 'questions'), orderBy('no')))).docs.map((d) => ({ id: d.id, ...d.data() }));
   cache = [];
-  for (const q of qs) {
-    const rs = (await getDocs(query(collection(db, 'questions', q.id, 'replies'), orderBy('at', 'desc')))).docs
-      .map((d) => ({ id: d.id, ...d.data() }));
-    cache.push({ q, rs });
+  for (const col of ['trial', 'questions']) {   // 測試區排前面，正式題目在後
+    const qs = (await getDocs(query(collection(db, col), orderBy('no')))).docs.map((d) => ({ id: d.id, ...d.data() }));
+    for (const q of qs) {
+      const rs = (await getDocs(query(collection(db, col, q.id, 'replies'), orderBy('at', 'desc')))).docs
+        .map((d) => ({ id: d.id, ...d.data() }));
+      cache.push({ col, q, rs });
+    }
   }
   render();
 }
 function render() {
   const fmt = (t) => (t ? t.toDate().toLocaleString('zh-TW', { hour12: false }) : '');
-  $('#list').innerHTML = cache.length ? cache.map(({ q, rs }) => `
+  let lastCol = '';
+  $('#list').innerHTML = cache.length ? cache.map(({ col, q, rs }) => `
+    ${col !== lastCol && (lastCol = col) ? `<p class="muted" style="margin-top:22px">${col === 'trial' ? '▼ 測試區（網址加 ?trial）' : '▼ 正式提問'}</p>` : ''}
     <div class="q"><span class="no">No. ${q.no}</span>${esc(q.q)} <span class="muted">（${rs.length} 則）</span></div>
     ${rs.map((r) => `<div class="r"><div><div class="m">${esc(r.name)}・${fmt(r.at)}・♡ ${r.likes || 0}</div><div class="t">${esc(r.text)}</div></div>
-      <div><button class="danger" data-q="${q.id}" data-r="${r.id}">刪除</button></div></div>`).join('')}`).join('')
+      <div><button class="danger" data-c="${col}" data-q="${q.id}" data-r="${r.id}">刪除</button></div></div>`).join('')}`).join('')
     : '<p class="muted">還沒有題目，請先匯入。</p>';
   document.querySelectorAll('[data-r]').forEach((b) => b.onclick = async () => {
     if (!confirm('確定刪除這則回應？刪除後無法復原。')) return;
-    await deleteDoc(doc(db, 'questions', b.dataset.q, 'replies', b.dataset.r));
+    await deleteDoc(doc(db, b.dataset.c, b.dataset.q, 'replies', b.dataset.r));
     log('已刪除'); loadAll();
   });
 }
@@ -128,7 +132,7 @@ $('#btnTrial').onclick = async () => {
   try {
     const b = writeBatch(db);
     TRIAL.forEach((q) => { const { id, ...d } = q; b.set(doc(db, 'trial', id), d); });
-    await b.commit(); log('已建立測試題');
+    await b.commit(); log('已建立測試題'); loadAll();
   } catch (e) { log('建立失敗：' + (e.code || e.message) + '（規則是否已更新並發布？）'); }
 };
 $('#btnTrialClear').onclick = async () => {
@@ -143,12 +147,12 @@ $('#btnTrialClear').onclick = async () => {
       }
       await deleteDoc(doc(db, 'trial', q.id));
     }
-    log('測試區已清除');
+    log('測試區已清除'); loadAll();
   } catch (e) { log('清除失敗：' + (e.code || e.message)); }
 };
 $('#btnCsv').onclick = () => {
   const rows = [['編號', '題目', '暱稱', '回應', '共鳴', '時間']];
-  cache.forEach(({ q, rs }) => rs.forEach((r) => rows.push([q.no, q.q, r.name, r.text, r.likes || 0, r.at ? r.at.toDate().toISOString() : ''])));
+  cache.filter((x) => x.col === 'questions').forEach(({ q, rs }) => rs.forEach((r) => rows.push([q.no, q.q, r.name, r.text, r.likes || 0, r.at ? r.at.toDate().toISOString() : ''])));
   const csv = '﻿' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
