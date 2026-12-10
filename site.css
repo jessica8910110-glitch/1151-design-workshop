@@ -77,6 +77,13 @@ button, input, textarea { font: inherit; color: inherit; }
 .credit { display: grid; grid-template-columns: 5.5em 1fr; row-gap: 4px; font-size: 13px; margin: 30px 0 0; padding-top: 16px; border-top: 1px solid var(--ink); }
 .credit dt { color: var(--moss); }
 .credit dd { margin: 0; }
+.credit .mg { margin-bottom: 8px; line-height: 1.6; }
+.credit .mg .n { font-family: var(--mono); color: var(--ochre); font-weight: 700; margin-right: 6px; }
+.credit .mg .zname { font-family: var(--serif); font-weight: 600; letter-spacing: .06em; }
+.credit .mg .names { display: block; letter-spacing: .06em; }
+.zbody .mem { font-size: 13px; color: var(--moss); letter-spacing: .06em; margin: 14px 0 0; }
+.nm { white-space: nowrap; }
+.zbody .mem b { font-weight: 500; color: var(--ink); margin-right: 8px; }
 
 /* ---------- ③ 展區時間軸 ---------- */
 .timeline { position: relative; padding-left: 30px; }

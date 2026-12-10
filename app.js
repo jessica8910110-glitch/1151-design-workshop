@@ -43,6 +43,8 @@
   $('#statement').innerHTML = SITE.statement.map((p) => `<p>${esc(p)}</p>`).join('');
 
   // ---------- ③ 展區 ----------
+  $('#members').innerHTML = SITE.zones.map((z) =>
+    `<div class="mg"><span class="n">${z.no}</span><span class="zname">${esc(z.name)}</span><span class="names">${z.members.map((m) => `<span class="nm">${esc(m)}</span>`).join('・')}</span></div>`).join('');
   $('#zoneList').innerHTML = SITE.zones.map((z) => `
     <details class="zone">
       <summary>
@@ -52,6 +54,7 @@
       </summary>
       <div class="zbody">
         ${z.body.map((p) => `<p>${esc(p)}</p>`).join('')}
+        <p class="mem"><b>參展人</b>${z.members.map((m) => `<span class="nm">${esc(m)}</span>`).join('・')}</p>
         <div class="qbox"><b>Q.</b><span>${esc(z.q)}</span></div>
       </div>
     </details>`).join('');
