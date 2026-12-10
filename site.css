@@ -14,9 +14,11 @@ button, input, textarea { font: inherit; color: inherit; }
 /* ---------- 導覽 ---------- */
 .nav { position: fixed; top: 0; left: 50%; transform: translate(-50%, -100%); width: var(--w); z-index: 40;
   display: flex; justify-content: space-between; align-items: center; padding: 12px var(--pad);
-  background: rgba(232, 224, 207, 0.97); box-shadow: 0 2px 8px rgba(43,48,45,.06); border-bottom: 0.5px dashed rgba(43,48,45,.35);
+  background: #E8E0CF; border-bottom: 0.5px dashed rgba(43,48,45,.35);
   transition: transform .35s ease; }
-.nav.show { transform: translate(-50%, 0); }
+.nav.show { transform: translate(-50%, 0); box-shadow: 0 2px 8px rgba(43,48,45,.06); }
+/* 手機瀏覽器網址列收合時，頁面會露出在導覽列上方：往上延伸同色底蓋住 */
+.nav::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 120px; background: #E8E0CF; }
 .nav .brand { font-size: 16px; letter-spacing: .14em; }
 .nav .links { display: flex; gap: 18px; font-size: 13px; letter-spacing: .16em; }
 .nav .links a.on { color: var(--moss); border-bottom: 1.5px solid var(--ochre); }
