@@ -123,6 +123,7 @@
   }
   async function renderQuestions() {
     const area = $('#qArea');
+    if (phase() === 'closed') $('#qLead').textContent = '來自創作者的提問，與每一位觀眾的回應。';   // 留言結束後不再邀請留言
     if (phase() === 'before') { area.innerHTML = lockHTML(); countdown($('.cd', area)); return; }
     let qs;
     try { qs = qCache = await Store.questions(); }
@@ -131,7 +132,7 @@
     area.innerHTML = `
       ${phase() === 'closed' ? '<p class="lead">留言已於 1/8 23:59 結束，目前僅供閱讀。</p>' : ''}
       <form class="lookup" id="lookup">
-        <label>輸入你抽到的<br>小卡編號 <span class="no">No.</span></label>
+        <label>輸入小卡編號<br><span class="no">No.1–25</span></label>
         <input id="lkNo" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="07" aria-label="小卡編號">
         <button>前往</button>
       </form>
@@ -142,7 +143,7 @@
       e.preventDefault();
       const n = String(parseInt($('#lkNo').value, 10)).padStart(2, '0');
       const qid = CARD_ALIAS[n];
-      if (!qid) { toast('找不到這個編號，請輸入 01–32'); return; }
+      if (!qid) { toast('找不到這個編號，請輸入 1–25'); return; }
       location.hash = '#/q/' + qid.slice(1);
     };
   }
@@ -211,6 +212,56 @@
     $('#cSend').disabled = false;
   };
 
+  // ---------- 展覽紀錄：拼貼與全螢幕檢視 ----------
+  (function () {
+    const all = GALLERY.flatMap((b) => b.items);
+    let i = 0;
+    $('#mosaic').innerHTML = GALLERY.map((b, r) => `<div class="mo ${b.t}"${r >= GALLERY_FIRST ? ' hidden' : ''}>${b.items.map((p) =>
+      `<button data-i="${i++}" aria-label="放大照片：${esc(p.alt)}"><img src="photos/${p.f}_s.jpg" alt="" loading="lazy" decoding="async"${p.pos ? ` style="object-position:${p.pos}"` : ''}></button>`).join('')}</div>`).join('');
+    $('#moreBtn').onclick = (e) => {
+      const rest = [...document.querySelectorAll('#mosaic .mo[hidden]')];
+      rest.forEach((d) => { d.hidden = false; });
+      e.currentTarget.hidden = true;
+      $('button', rest[0]).focus({ preventScroll: true });
+    };
+    const v = $('#viewer'), track = $('.vtrack', v);
+    track.innerHTML = all.map((p) => `<div class="vs"><img data-src="photos/${p.f}.jpg" alt="${esc(p.alt)}"></div>`).join('');
+    const imgs = [...track.querySelectorAll('img')];
+    let at = 0, from = null;
+    const show = (n) => {
+      at = n;
+      $('.vcount', v).textContent = `${n + 1} / ${all.length}`;
+      $('.vprev', v).disabled = n === 0; $('.vnext', v).disabled = n === all.length - 1;
+      [n, n + 1, n - 1].forEach((k) => { const im = imgs[k]; if (im && !im.src) im.src = im.dataset.src; });   // 只載入目前與前後各一張
+    };
+    const go = (n, smooth) => track.scrollTo({ left: n * track.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+    const open = (n, el) => {
+      from = el; v.hidden = false; document.documentElement.classList.add('viewing');
+      go(n); show(n); $('.vclose', v).focus({ preventScroll: true });
+      history.pushState({ viewer: 1 }, '');   // 手機的「返回」會先關照片，不會離開網站
+    };
+    const hide = () => {
+      if (v.hidden) return;
+      v.hidden = true; document.documentElement.classList.remove('viewing');
+      if (from) from.focus({ preventScroll: true });
+    };
+    const close = () => history.back();
+    window.addEventListener('popstate', hide);
+    $('#mosaic').onclick = (e) => { const b = e.target.closest('button'); if (b) open(+b.dataset.i, b); };
+    track.addEventListener('scroll', () => { const n = Math.round(track.scrollLeft / track.clientWidth); if (!v.hidden && n !== at && all[n]) show(n); }, { passive: true });
+    window.addEventListener('resize', () => { if (!v.hidden) go(at); });
+    track.onclick = (e) => { if (e.target.tagName !== 'IMG') close(); };
+    $('.vclose', v).onclick = close;
+    $('.vprev', v).onclick = () => go(at - 1, true);
+    $('.vnext', v).onclick = () => go(at + 1, true);
+    document.addEventListener('keydown', (e) => {
+      if (v.hidden) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft' && at > 0) go(at - 1, true);
+      if (e.key === 'ArrowRight' && at < all.length - 1) go(at + 1, true);
+    });
+  })();
+
   // ---------- 路由與導覽 ----------
   let homeY = 0;
   async function route() {
@@ -239,7 +290,7 @@
   });
   const nav = $('#nav');
   new IntersectionObserver(([en]) => nav.classList.toggle('show', !en.isIntersecting && $('#detail').hidden), { threshold: 0.12 }).observe($('.hero'));
-  const secs = ['about', 'zones', 'questions'].map((id) => document.getElementById(id));
+  const secs = ['about', 'zones', 'gallery', 'questions'].map((id) => document.getElementById(id));
   const io = new IntersectionObserver((ens) => ens.forEach((en) => {
     if (en.isIntersecting) nav.querySelectorAll('.links a').forEach((a) => a.classList.toggle('on', a.dataset.jump === en.target.id));
   }), { rootMargin: '-45% 0px -50% 0px' });
